@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistematiza.Edu 2.0 | Avaliação Educacional Integrada</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- VARIÁVEIS DE TEMA (SENAC / PROFISSIONAL) --- */
+        :root {
+            --primary: #004587; /* Azul Institucional */
+            --secondary: #f59e0b; /* Laranja/Amarelo Ação */
+            --accent: #0284c7; /* Azul Claro */
+            --success: #10b981;
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #cbd5e1;
+            --font-main: 'Inter', sans-serif;
+        }
+
+        /* ALTO CONTRASTE */
+        body.high-contrast {
+            --primary: #000000;
+            --secondary: #ffff00;
+            --accent: #ffffff;
+            --bg-body: #000000;
+            --bg-card: #1a1a1a;
+            --text-main: #ffffff;
+            --text-muted: #e2e8f0;
+            --border: #ffffff;
+        }
+
+        body.dyslexia-mode {
+            font-family: 'OpenDyslexic', 'Comic Sans MS', sans-serif !important;
+            letter-spacing: 0.05em;
+            line-height: 1.8;
+        }
+
+        /* --- LAYOUT GERAL --- */
+        body { font-family: var(--font-main); background: var(--bg-body); color: var(--text-main); margin: 0; font-size: 16px; transition: 0.3s; }
+        
+        .app-header {
+            background: var(--primary); color: white; padding: 15px 20px;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 1000;
+        }
+
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; display: grid; grid-template-columns: 280px 1fr; gap: 30px; }
+        @media (max-width: 768px) { .container { grid-template-columns: 1fr; } }
+
+        /* SIDEBAR */
+        .sidebar { background: var(--bg-card); padding: 20px; border-radius: 12px; height: fit-content; border: 1px solid var(--border); }
+        .menu-item {
+            padding: 15px; margin-bottom: 8px; border-radius: 8px; cursor: pointer;
+            display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--text-muted);
+            transition: 0.2s; border: 1px solid transparent;
+        }
+        .menu-item:hover { background: #e0f2fe; color: var(--primary); }
+        .menu-item.active { background: var(--primary); color: white; border-color: var(--primary); }
+        .high-contrast .menu-item.active { background: var(--secondary); color: black; }
+
+        /* CONTENT */
+        .main-panel { background: transparent; }
+        .section { display: none; animation: fadeIn 0.4s ease; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* CARDS & FORMS */
+        .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 30px; margin-bottom: 25px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        
+        h2 { color: var(--primary); border-bottom: 2px solid var(--border); padding-bottom: 10px; margin-top: 0; }
+        .high-contrast h2 { color: var(--secondary); }
+
+        label { display: block; margin-bottom: 8px; font-weight: 700; font-size: 0.9rem; color: var(--text-main); }
+        select, input, textarea {
+            width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 6px;
+            font-size: 1rem; background: var(--bg-body); color: var(--text-main);
+            margin-bottom: 15px; box-sizing: border-box;
+        }
+        
+        /* BOTÕES */
+        .btn { padding: 12px 24px; border: none; border-radius: 6px; cursor: pointer; font-weight: 700; transition: 0.2s; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-action { background: var(--secondary); color: #000; }
+        .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+        .high-contrast .btn-outline { border-color: var(--secondary); color: var(--secondary); }
+
+        /* TAGS DE CONCEITO */
+        .concept-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-top: 15px; }
+        .concept-tag { 
+            background: #eff6ff; border: 1px solid #bfdbfe; padding: 10px; border-radius: 6px; 
+            font-size: 0.9rem; position: relative;
+        }
+        .concept-tag strong { color: var(--primary); display: block; margin-bottom: 4px; }
+        .high-contrast .concept-tag { background: #333; border: 1px solid white; }
+
+        /* OUTPUT ÁREA */
+        .output-box { 
+            background: #1e293b; color: #f8fafc; padding: 20px; border-radius: 8px; 
+            font-family: 'Courier New', monospace; white-space: pre-wrap; margin-top: 10px; 
+            border-left: 5px solid var(--secondary);
+        }
+        .high-contrast .output-box { background: #000; border: 1px solid white; border-left: 5px solid var(--secondary); }
+
+        /* TABS DE RESULTADO */
+        .tabs { display: flex; gap: 5px; margin-bottom: 15px; overflow-x: auto; padding-bottom: 5px; }
+        .tab-btn { padding: 8px 16px; background: #ddd; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; color: #555; }
+        .tab-btn.active { background: var(--primary); color: white; }
+        .high-contrast .tab-btn.active { background: var(--secondary); color: black; }
+
+    </style>
+</head>
+<body>
+    
+    <header class="app-header">
+        <div style="font-size:1.2rem; font-weight:bold;"><i class="fas fa-layer-group"></i> Sistematiza.Edu <small style="opacity:0.8; font-size:0.8rem;">| Avaliação Profissional</small></div>
+        <div style="display:flex; gap:10px;">
+            <button class="btn" style="background:rgba(255,255,255,0.2); padding:5px 10px;" onclick="toggleContrast()" aria-label="Alto Contraste"><i class="fas fa-adjust"></i></button>
+            <button class="btn" style="background:rgba(255,255,255,0.2); padding:5px 10px;" onclick="toggleDyslexia()" aria-label="Fonte Dislexia"><i class="fas fa-font"></i></button>
+            <button class="btn" style="background:rgba(255,255,255,0.2); padding:5px 10px;" onclick="toggleVoice()" aria-label="Leitor de Tela"><i class="fas fa-volume-up"></i></button>
+        </div>
+    </header>
+
+    <div class="container">
+        <nav class="sidebar">
+            <div class="menu-item active" onclick="navTo('diag')">
+                <i class="fas fa-clipboard-check"></i> 1. Diagnóstico e Contexto
+            </div>
+            <div class="menu-item" onclick="navTo('map')">
+                <i class="fas fa-project-diagram"></i> 2. Mapeamento (Catálogo)
+            </div>
+            <div class="menu-item" onclick="navTo('gen')">
+                <i class="fas fa-cogs"></i> 3. Gerador de Instrumentos
+            </div>
+        </nav>
+
+        <main class="main-panel">
+            
+            <section id="sec-diag" class="section active">
+                <div class="card">
+                    <h2><i class="fas fa-search"></i> Contexto da Solução Educacional</h2>
+                    <p>Defina o perfil do curso para calibrar a taxonomia e a linguagem.</p>
+                    
+                    <label>Nome da Unidade Curricular / Curso</label>
+                    <input type="text" id="courseName" placeholder="Ex: Técnicas de Cozinha Quente, Excel Avançado, Liderança...">
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div>
+                            <label>Eixo Tecnológico / Segmento</label>
+                            <select id="segmento" onchange="loadCatalog()">
+                                <option value="">Selecione...</option>
+                                <option value="gestao">Gestão e Negócios</option>
+                                <option value="ti">Tecnologia da Informação</option>
+                                <option value="gastro">Gastronomia</option>
+                                <option value="saude">Saúde</option>
+                                <option value="beleza">Beleza e Estética</option>
+                                <option value="educacao">Educacional (Docência)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Nível de Profundidade (Bloom)</label>
+                            <select id="bloom">
+                                <option value="conhecimento">Básico (Lembrar/Entender)</option>
+                                <option value="aplicacao">Técnico (Aplicar/Executar)</option>
+                                <option value="analise">Gestão (Analisar/Criar)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <label>Indicador de Sucesso (KPI a melhorar)</label>
+                    <input type="text" id="kpi" placeholder="Ex: Redução de desperdício, Aumento de vendas, Nota de satisfação do cliente...">
+                    
+                    <div style="text-align: right;">
+                        <button class="btn btn-primary" onclick="navTo('map')">Avançar para Mapeamento <i class="fas fa-arrow-right"></i></button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sec-map" class="section">
+                <div class="card">
+                    <h2><i class="fas fa-database"></i> Matriz de Saberes (Catálogo)</h2>
+                    <p>O sistema carregou automaticamente os conceitos essenciais baseados no Eixo escolhido. Você pode editar ou adicionar.</p>
+
+                    <div style="background: var(--bg-body); padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid var(--secondary);">
+                        <i class="fas fa-robot"></i> <strong>Automação:</strong> Ao selecionar o eixo, buscamos os CHAs (Conhecimentos, Habilidades, Atitudes) mais comuns.
+                    </div>
+
+                    <div id="catalog-area" class="concept-grid">
+                        </div>
+                    
+                    <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border);">
+                        <h4>Adicionar Saber Manualmente</h4>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="text" id="manual-term" placeholder="Conceito/Técnica" style="flex:1; margin:0;">
+                            <input type="text" id="manual-def" placeholder="Definição ou Critério de Êxito" style="flex:2; margin:0;">
+                            <button class="btn btn-action" onclick="addManualConcept()"><i class="fas fa-plus"></i></button>
+                        </div>
+                    </div>
+
+                    <div style="text-align: right; margin-top: 20px;">
+                        <button class="btn btn-primary" onclick="generateAll()">Gerar Todos os Instrumentos <i class="fas fa-magic"></i></button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sec-gen" class="section">
+                <div class="card">
+                    <h2><i class="fas fa-file-signature"></i> Instrumentos Avaliativos (Kirkpatrick)</h2>
+                    
+                    <div class="tabs">
+                        <button class="tab-btn active" onclick="switchTab('n1')">N1: Reação</button>
+                        <button class="tab-btn" onclick="switchTab('n2')">N2: Aprendizado</button>
+                        <button class="tab-btn" onclick="switchTab('n3')">N3: Comportamento</button>
+                        <button class="tab-btn" onclick="switchTab('n4')">N4: Resultado (ROI)</button>
+                    </div>
+
+                    <div id="tab-n1" class="tab-content">
+                        <p>Pesquisa para medir a satisfação e a experiência do aluno.</p>
+                        <div class="output-box" id="out-n1">Clique em "Gerar" na etapa anterior.</div>
+                        <button class="btn btn-outline" style="margin-top:10px" onclick="copyToClip('out-n1')">Copiar</button>
+                    </div>
+
+                    <div id="tab-n2" class="tab-content" style="display:none">
+                        <p>Banco de questões (Objetivas e Estudo de Caso) alinhadas aos saberes mapeados.</p>
+                        <div class="output-box" id="out-n2">...</div>
+                        <button class="btn btn-outline" style="margin-top:10px" onclick="copyToClip('out-n2')">Copiar</button>
+                    </div>
+
+                    <div id="tab-n3" class="tab-content" style="display:none">
+                        <p>Régua de Observação (Checklist) para ser aplicada pelo Líder Imediato após 90 dias.</p>
+                        <div class="output-box" id="out-n3">...</div>
+                        <button class="btn btn-outline" style="margin-top:10px" onclick="copyToClip('out-n3')">Copiar</button>
+                    </div>
+
+                    <div id="tab-n4" class="tab-content" style="display:none">
+                        <p>Simulador de Impacto Financeiro e KPI.</p>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; background: #e2e8f0; padding: 15px; border-radius: 8px; color: #333;">
+                            <div>
+                                <label>Custo Total do Treinamento (R$)</label>
+                                <input type="number" id="roi-cost" value="10000" style="margin:0;">
+                            </div>
+                            <div>
+                                <label>Ganho/Economia Mensal Estimada (R$)</label>
+                                <input type="number" id="roi-gain" value="5000" style="margin:0;">
+                            </div>
+                            <button class="btn btn-action" style="grid-column: span 2;" onclick="recalcROI()">Recalcular ROI</button>
+                        </div>
+
+                        <div class="output-box" id="out-n4">...</div>
+                        <button class="btn btn-outline" style="margin-top:10px" onclick="copyToClip('out-n4')">Copiar</button>
+                    </div>
+
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        // --- 1. CATÁLOGO DE DADOS (BASE DE CONHECIMENTO SENAC) ---
+        const catalogData = {
+            "gestao": [
+                { t: "Liderança Situacional", d: "Capacidade de adaptar o estilo de gestão conforme a maturidade da equipe." },
+                { t: "Feedback Estruturado", d: "Técnica de comunicação não violenta para correção de rotas (SCI: Situação, Comportamento, Impacto)." },
+                { t: "Gestão do Tempo (Matriz Eisenhower)", d: "Priorização de tarefas entre urgente e importante." },
+                { t: "Indicadores (KPIs)", d: "Métricas quantificáveis para medir o sucesso de uma meta organizacional." }
+            ],
+            "ti": [
+                { t: "Lógica de Programação", d: "Estruturação sequencial de passos para resolução de algoritmos." },
+                { t: "LGPD (Privacidade)", d: "Tratamento de dados pessoais sensíveis e consentimento do usuário." },
+                { t: "Metodologias Ágeis (Scrum)", d: "Gestão de projetos iterativa com entregas parciais e reuniões diárias." },
+                { t: "Cibersegurança Básica", d: "Práticas de proteção contra phishing, engenharia social e senhas fracas." }
+            ],
+            "gastro": [
+                { t: "Mise en place", d: "Organização prévia e higienização de todos os ingredientes e utensílios antes do preparo." },
+                { t: "HACCP / Boas Práticas", d: "Controle de riscos de contaminação cruzada e temperatura dos alimentos." },
+                { t: "Técnicas de Corte (Brunoise/Julienne)", d: "Padronização no corte de vegetais para cocção uniforme e estética." },
+                { t: "Ficha Técnica", d: "Documento que padroniza custos, quantidades e modo de preparo para garantir lucro." }
+            ],
+            "saude": [
+                { t: "Biossegurança", d: "Conjunto de ações voltadas para a prevenção de riscos à saúde humana." },
+                { t: "Humanização do Atendimento", d: "Acolhimento do paciente considerando seus aspectos biopsicossociais." },
+                { t: "Sinais Vitais", d: "Aferição correta de temperatura, pulso, respiração e pressão arterial." },
+                { t: "Ética Profissional (Sigilo)", d: "Manutenção da privacidade das informações do prontuário do paciente." }
+            ],
+            "beleza": [
+                { t: "Visagismo", d: "Harmonização da imagem pessoal com as características físicas e psicológicas do cliente." },
+                { t: "Colorimetria", d: "Estudo das cores e suas reações químicas nos cabelos ou maquiagem." },
+                { t: "Esterilização (Autoclave)", d: "Processo obrigatório de eliminação de microrganismos em instrumentos metálicos." }
+            ],
+            "educacao": [
+                { t: "Metodologias Ativas", d: "Estratégias onde o aluno é o protagonista (PBL, Sala de Aula Invertida)." },
+                { t: "Avaliação Formativa", d: "Acompanhamento contínuo do processo de aprendizagem, não apenas a nota final." },
+                { t: "Inclusão Escolar", d: "Adaptação curricular e ambiental para atender alunos com deficiência." }
+            ]
+        };
+
+        // Estado Global
+        let currentConcepts = [];
+
+        // --- 2. NAVEGAÇÃO ---
+        function navTo(id) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(`sec-${id}`).classList.add('active');
+            
+            // Atualiza Menu
+            document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+            const menuIndex = id === 'diag' ? 0 : id === 'map' ? 1 : 2;
+            document.querySelectorAll('.menu-item')[menuIndex].classList.add('active');
+
+            if(window.speechSynthesis.speaking || document.body.classList.contains('voice-active')) {
+                speakText(document.querySelector(`#sec-${id} h2`).innerText);
+            }
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+            document.getElementById(`tab-${tabId}`).style.display = 'block';
+            
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // --- 3. LÓGICA DE DADOS ---
+        function loadCatalog() {
+            const seg = document.getElementById('segmento').value;
+            const area = document.getElementById('catalog-area');
+            
+            currentConcepts = []; // Limpa
+            area.innerHTML = '';
+
+            if (catalogData[seg]) {
+                // Clona para não alterar o original
+                currentConcepts = [...catalogData[seg]];
+                renderConcepts();
+            }
+        }
+
+        function renderConcepts() {
+            const area = document.getElementById('catalog-area');
+            area.innerHTML = '';
+            
+            if(currentConcepts.length === 0) {
+                area.innerHTML = '<p style="color:#666; font-style:italic;">Nenhum conceito carregado. Selecione um segmento ou adicione manualmente.</p>';
+                return;
+            }
+
+            currentConcepts.forEach((c, idx) => {
+                const div = document.createElement('div');
+                div.className = 'concept-tag';
+                div.innerHTML = `
+                    <strong>${c.t}</strong>
+                    <span>${c.d}</span>
+                    <button onclick="removeConcept(${idx})" style="position:absolute; top:5px; right:5px; border:none; background:none; color:red; cursor:pointer;" aria-label="Remover"><i class="fas fa-times"></i></button>
+                `;
+                area.appendChild(div);
+            });
+        }
+
+        function addManualConcept() {
+            const t = document.getElementById('manual-term').value;
+            const d = document.getElementById('manual-def').value;
+            
+            if(t && d) {
+                currentConcepts.push({t, d});
+                renderConcepts();
+                document.getElementById('manual-term').value = '';
+                document.getElementById('manual-def').value = '';
+            } else {
+                alert("Preencha o termo e a definição.");
+            }
+        }
+
+        function removeConcept(idx) {
+            currentConcepts.splice(idx, 1);
+            renderConcepts();
+        }
+
+        // --- 4. GERADOR DE TEXTOS (ENGINE) ---
+        function generateAll() {
+            if(currentConcepts.length < 2) {
+                alert("Por favor, tenha pelo menos 2 conceitos mapeados para gerar avaliações consistentes.");
+                return;
+            }
+
+            const course = document.getElementById('courseName').value || "Curso Profissionalizante";
+            const kpi = document.getElementById('kpi').value || "Melhoria de Performance";
+            
+            // --- GERAÇÃO N1 (REAÇÃO) ---
+            let n1 = `PESQUISA DE SATISFAÇÃO (MODELO SENAC/ISO)\n`;
+            n1 += `Unidade Curricular: ${course}\n\n`;
+            n1 += `Prezado aluno, sua opinião é vital para nossa melhoria contínua.\n`;
+            n1 += `Escala: 1 (Discordo Totalmente) a 5 (Concordo Totalmente)\n\n`;
+            n1 += `DIMENSÃO: METODOLOGIA E CONTEÚDO\n`;
+            n1 += `1. O conteúdo sobre "${currentConcepts[0].t}" foi claro e aplicável? [1] [2] [3] [4] [5]\n`;
+            n1 += `2. As atividades práticas ajudaram a entender "${currentConcepts[1].t}"? [1] [2] [3] [4] [5]\n`;
+            n1 += `3. A carga horária foi suficiente para desenvolver as competências? [1] [2] [3] [4] [5]\n\n`;
+            n1 += `DIMENSÃO: DOCENTE\n`;
+            n1 += `4. O docente demonstrou domínio técnico sobre os assuntos? [1] [2] [3] [4] [5]\n\n`;
+            n1 += `NPS (NET PROMOTER SCORE)\n`;
+            n1 += `5. De 0 a 10, o quanto você recomendaria este curso a um colega? [   ]\n`;
+            document.getElementById('out-n1').innerText = n1;
+
+            // --- GERAÇÃO N2 (APRENDIZADO) ---
+            let n2 = `AVALIAÇÃO SOMATIVA / BANCO DE QUESTÕES\n`;
+            n2 += `Critério de Êxito: Acerto mínimo de 70%.\n\n`;
+            
+            // Questões Múltipla Escolha
+            currentConcepts.forEach((c, i) => {
+                n2 += `QUESTÃO ${i+1} (Técnica): Sobre o conceito de "${c.t}", assinale a correta:\n`;
+                n2 += `(A) Não tem relação com a prática profissional.\n`;
+                n2 += `(B) ${c.d} (Correta)\n`;
+                n2 += `(C) É o oposto de ${c.d.substring(0, 15)}...\n`;
+                n2 += `(D) Aplica-se apenas em situações teóricas.\n\n`;
+            });
+
+            // Estudo de Caso (Situacional)
+            n2 += `ESTUDO DE CASO (Dissertativa):\n`;
+            n2 += `Cenário: Você está atuando profissionalmente e se depara com uma falha crítica no processo de "${currentConcepts[0].t}". Isso está impactando diretamente o indicador de "${kpi}".\n`;
+            n2 += `Desafio: Descreva 3 ações corretivas que você tomaria utilizando o conhecimento de "${currentConcepts[1]?.t || currentConcepts[0].t}".`;
+            document.getElementById('out-n2').innerText = n2;
+
+            // --- GERAÇÃO N3 (COMPORTAMENTO) ---
+            let n3 = `CHECKLIST DE OBSERVAÇÃO DE COMPETÊNCIA (PÓS-CURSO)\n`;
+            n3 += `Aplicação: 90 dias após treinamento | Responsável: Gestor Imediato\n\n`;
+            n3 += `O colaborador apresenta as seguintes evidências de mudança de comportamento?\n\n`;
+            
+            currentConcepts.forEach(c => {
+                n3 += `COMPETÊNCIA: ${c.t}\n`;
+                n3 += `[ ] NÃO APRESENTA: Continua cometendo erros básicos.\n`;
+                n3 += `[ ] EM DESENVOLVIMENTO: Tenta aplicar "${c.d}", mas oscila.\n`;
+                n3 += `[ ] CONSOLIDADO: Aplica a técnica de forma autônoma e consistente.\n`;
+                n3 += `Evidência observada: ___________________________________\n\n`;
+            });
+            document.getElementById('out-n3').innerText = n3;
+
+            // --- GERAÇÃO N4 (RESULTADO INICIAL) ---
+            recalcROI();
+
+            navTo('gen');
+        }
+
+        function recalcROI() {
+            const cost = parseFloat(document.getElementById('roi-cost').value) || 0;
+            const gainMonthly = parseFloat(document.getElementById('roi-gain').value) || 0;
+            const kpi = document.getElementById('kpi').value;
+
+            // Projeção anual
+            const gainAnnual = gainMonthly * 12;
+            const roi = ((gainAnnual - cost) / cost) * 100;
+            const payback = cost / gainMonthly;
+
+            let n4 = `RELATÓRIO DE IMPACTO E ROI (ESTIMATIVA)\n`;
+            n4 += `Indicador de Negócio (KPI): ${kpi}\n\n`;
+            n4 += `1. Investimento Total (Custo): R$ ${cost.toFixed(2)}\n`;
+            n4 += `2. Retorno Anual Projetado (Benefício): R$ ${gainAnnual.toFixed(2)}\n`;
+            n4 += `   (Baseado em ganho mensal de R$ ${gainMonthly.toFixed(2)})\n\n`;
+            n4 += `--- RESULTADOS ---\n`;
+            n4 += `ROI (Retorno sobre Investimento): ${roi.toFixed(1)}%\n`;
+            n4 += `PAYBACK (Tempo de retorno): ${payback.toFixed(1)} meses\n\n`;
+            
+            n4 += `ANÁLISE QUALITATIVA:\n`;
+            if(roi > 0) {
+                n4 += `O treinamento é financeiramente viável. Para cada R$ 1,00 investido, a empresa recupera R$ 1,00 e lucra mais R$ ${(roi/100).toFixed(2)}.`;
+            } else {
+                n4 += `ALERTA: O retorno projetado não cobre os custos no primeiro ano. Reavalie a estratégia ou busque benefícios intangíveis.`;
+            }
+
+            document.getElementById('out-n4').innerText = n4;
+        }
+
+        // --- 5. UTILITÁRIOS E ACESSIBILIDADE ---
+        function copyToClip(id) {
+            navigator.clipboard.writeText(document.getElementById(id).innerText)
+                .then(() => alert("Conteúdo copiado para a área de transferência!"));
+        }
+
+        function toggleContrast() {
+            document.body.classList.toggle('high-contrast');
+        }
+
+        function toggleDyslexia() {
+            document.body.classList.toggle('dyslexia-mode');
+        }
+
+        let synth = window.speechSynthesis;
+        function toggleVoice() {
+            document.body.classList.toggle('voice-active');
+            if(document.body.classList.contains('voice-active')) {
+                speakText("Leitura de tela ativada. O sistema lerá os títulos das seções.");
+            } else {
+                synth.cancel();
+            }
+        }
+
+        function speakText(text) {
+            if(!document.body.classList.contains('voice-active')) return;
+            synth.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'pt-BR';
+            synth.speak(u);
+        }
+
+    </script>
+</body>
+</html>
